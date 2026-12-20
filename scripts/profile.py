@@ -88,8 +88,11 @@ def parse_calendar(html, *, year=None):
         raise ValueError('Incomplete public contribution calendar; keeping existing graphics.')
     match = re.search(rf'([\d,]+)\s+contributions?\s+in {period}\b', html)
     total = sum(day['count'] for day in days)
-    if match and total != int(match.group(1).replace(',', '')):
-        raise ValueError('Calendar total does not match its cells; keeping existing graphics.')
+    if match:
+        heading_total = int(match.group(1).replace(',', ''))
+        if total != heading_total:
+            print(f'Note: GitHub heading reports {heading_total:,} contributions in {period}, '
+                  f'while parsed calendar cells sum to {total:,}; using cell totals.')
     return days
 
 
